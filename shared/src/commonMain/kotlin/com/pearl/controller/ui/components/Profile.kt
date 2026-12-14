@@ -1,6 +1,15 @@
 package com.pearl.controller.ui.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,6 +23,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -118,21 +128,63 @@ fun ProfileAvatarView(profile: UserProfile, size: Dp, modifier: Modifier = Modif
     }
 }
 
+enum class ConnectionStatus(val label: String) {
+    Connecting("Connecting"),
+    Connected("Connected"),
+    Disconnected("Disconnected"),
+}
+
 @Composable
-fun PearlTopBar(profile: UserProfile, onProfileClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ConnectionStatusLabel(status: ConnectionStatus, modifier: Modifier = Modifier) {
+    val color by animateColorAsState(
+        when (status) {
+            ConnectionStatus.Connecting -> PearlColors.Pending
+            ConnectionStatus.Connected -> PearlColors.Positive
+            ConnectionStatus.Disconnected -> PearlColors.Negative
+        },
+    )
+    val pulse by rememberInfiniteTransition().animateFloat(
+        initialValue = 1f,
+        targetValue = 0.3f,
+        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+    )
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .graphicsLayer { alpha = if (status == ConnectionStatus.Connecting) pulse else 1f }
+                .clip(CircleShape)
+                .background(color),
+        )
+        Spacer(Modifier.width(Sp.s + 2.dp))
+        AnimatedContent(
+            targetState = status,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+        ) { current ->
+            Text(
+                text = current.label,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+fun PearlTopBar(
+    status: ConnectionStatus,
+    profile: UserProfile,
+    onProfileClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(48.dp)
             .padding(start = Sp.l + Sp.xs, end = Sp.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = "Pearl",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
-        )
+        ConnectionStatusLabel(status, Modifier.weight(1f))
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
         val press by animateFloatAsState(if (pressed) 1f else 0f)

@@ -100,6 +100,7 @@ class DesktopController(private val state: AppUiState) {
         device = null
         hidServices?.shutdown()
         state.updateIsConnected(false)
+        state.updateIsConnecting(false)
         protocolLog.clear()
     }
 
@@ -126,6 +127,7 @@ class DesktopController(private val state: AppUiState) {
         }
         if (dev.isOpen) {
             device = dev
+            state.updateIsConnecting(true)
             println("[Pearl/Desktop] Connected to TRN Black Pearl")
             startSendQueue()
             scope.launch {
@@ -318,6 +320,7 @@ class DesktopController(private val state: AppUiState) {
             }
             state.updateEqBands(localBands)
             state.updateIsConnected(true)
+            state.updateIsConnecting(false)
             state.updateLastSyncedAt(System.currentTimeMillis())
             state.updateIsSyncing(false)
         }

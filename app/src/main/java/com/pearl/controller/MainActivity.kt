@@ -464,6 +464,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun startConnectionWatchdog() {
         usbConnectionManager.startConnectionWatchdog(lifecycleScope) {
+            mainViewModel.uiState.updateIsConnecting(true)
             startQueueProcessor()
             lifecycleScope.launch(Dispatchers.IO) {
                 delay(BlackPearlProtocol.Timing.POST_CONNECT_SYNC_DELAY_MS)
@@ -483,6 +484,7 @@ class MainActivity : AppCompatActivity() {
         mainViewModel.uiState.updateBalanceValue(0f)
         mainViewModel.uiState.updateMicGainDb(0f)
         mainViewModel.uiState.updateIsConnected(false)
+        mainViewModel.uiState.updateIsConnecting(false)
         isSyncing = false
     }
 
@@ -672,7 +674,10 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("NotifyDataSetChanged")
     private fun readDacSettings() {
-        if (usbConnection == null) return
+        if (usbConnection == null) {
+            mainViewModel.uiState.updateIsConnecting(false)
+            return
+        }
         lifecycleScope.launch(Dispatchers.IO) {
             val localBands = MutableList(BlackPearlProtocol.Frame.BAND_COUNT) { i -> FilterBand(freq = DEFAULT_BAND_FREQS[i]) }
             try {
@@ -781,6 +786,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 mainViewModel.uiState.updateEqBands(localBands)
                 mainViewModel.uiState.updateIsConnected(true)
+                mainViewModel.uiState.updateIsConnecting(false)
                 mainViewModel.uiState.updateLastSyncedAt(System.currentTimeMillis())
                 isSyncing = false
             }
@@ -802,6 +808,7 @@ class MainActivity : AppCompatActivity() {
                     if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
                         device?.let {
                             usbConnectionManager.setupConnection(lifecycleScope, it) {
+                                mainViewModel.uiState.updateIsConnecting(true)
                                 startQueueProcessor()
                                 lifecycleScope.launch(Dispatchers.IO) {
                                     delay(BlackPearlProtocol.Timing.POST_CONNECT_SYNC_DELAY_MS)

@@ -2,7 +2,9 @@ package com.pearl.controller.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 object PearlColors {
@@ -16,6 +18,7 @@ object PearlColors {
     val TextMuted = Color(0xFF9E9E9E)
     val Positive = Color(0xFF8BE0A8)
     val Negative = Color(0xFFF2B8B5)
+    val Pending = Color(0xFFF2D58B)
 }
 
 private val PearlScheme = darkColorScheme(
@@ -54,5 +57,7 @@ private val PearlScheme = darkColorScheme(
 
 @Composable
 fun PearlTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = PearlScheme, content = content)
+    MaterialTheme(colorScheme = PearlScheme) {
+        CompositionLocalProvider(LocalContentColor provides PearlColors.Text, content = content)
+    }
 }

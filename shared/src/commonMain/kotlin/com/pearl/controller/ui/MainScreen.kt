@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.pearl.controller.ui.components.BarDestination
+import com.pearl.controller.ui.components.ConnectionStatus
 import com.pearl.controller.ui.components.FloatingBar
 import com.pearl.controller.ui.components.FloatingBarHeight
 import com.pearl.controller.ui.components.FloatingBarScrimAlpha
@@ -73,6 +74,7 @@ private const val MAX_HISTORY = 16
 @Composable
 fun MainScreen(state: AppUiState, actions: AppActions) {
     val isConnected by state.isConnected.collectAsState()
+    val isConnecting by state.isConnecting.collectAsState()
     val profile by state.profile.collectAsState()
     var editingProfile by rememberSaveable { mutableStateOf(false) }
 
@@ -118,7 +120,15 @@ fun MainScreen(state: AppUiState, actions: AppActions) {
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .padding(bottom = bottomInset + FloatingBarHeight + Sp.m),
         ) {
-            PearlTopBar(profile = profile, onProfileClick = { bar.close(); editingProfile = true })
+            PearlTopBar(
+                status = when {
+                    isConnected -> ConnectionStatus.Connected
+                    isConnecting -> ConnectionStatus.Connecting
+                    else -> ConnectionStatus.Disconnected
+                },
+                profile = profile,
+                onProfileClick = { bar.close(); editingProfile = true },
+            )
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 destinations.forEach { destination ->
                     val route = destination.route

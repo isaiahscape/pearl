@@ -75,6 +75,10 @@ class AppUiState {
     val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
     fun updateIsConnected(v: Boolean) { _isConnected.value = v }
 
+    private val _isConnecting = MutableStateFlow(false)
+    val isConnecting: StateFlow<Boolean> = _isConnecting.asStateFlow()
+    fun updateIsConnecting(v: Boolean) { _isConnecting.value = v }
+
     // --- Sync / push interlocks ---
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
