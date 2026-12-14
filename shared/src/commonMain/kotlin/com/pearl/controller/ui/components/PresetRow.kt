@@ -40,14 +40,12 @@ import androidx.compose.ui.unit.sp
 import com.pearl.controller.shared.model.Preset
 import com.pearl.controller.shared.model.PresetSource
 import com.pearl.controller.shared.preset.CURRENT_PRESET_NAME
+import com.pearl.controller.ui.theme.PearlColors
 import com.pearl.controller.ui.theme.Sp
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
-private val activeRowColor = Color(0xFF221E2B)
-private val activeTileColor = Color(0xFF2A2338)
-private val defaultSparkStroke = Color(0xFF00BFFF)
 
 /**
  * One row of the preset library: source tile, name, metadata, sparkline and an overflow menu.
@@ -74,7 +72,7 @@ fun PresetRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(if (active) activeRowColor else Color.Transparent)
+            .background(if (active) PearlColors.CardRaised else Color.Transparent)
             .clickable(enabled = enabled, onClick = onLoad)
             .padding(horizontal = Sp.l, vertical = Sp.m),
         horizontalArrangement = Arrangement.spacedBy(Sp.m),
@@ -86,8 +84,8 @@ fun PresetRow(
             Text(
                 text = preset.name,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -101,19 +99,19 @@ fun PresetRow(
         Box(
             modifier = Modifier
                 .size(width = 56.dp, height = 28.dp)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(6.dp)),
+                .background(PearlColors.Background, RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (loading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp,
-                    color = if (active) MaterialTheme.colorScheme.primary else defaultSparkStroke,
+                    color = if (active) PearlColors.Text else PearlColors.TextMuted,
                 )
             } else {
                 PresetSparkline(
                     bands = preset.bands,
-                    stroke = if (active) MaterialTheme.colorScheme.primary else defaultSparkStroke,
+                    stroke = if (active) PearlColors.Text else PearlColors.TextMuted,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -172,7 +170,7 @@ private fun SourceTile(preset: Preset, active: Boolean) {
         modifier = Modifier
             .size(40.dp)
             .background(
-                if (active) activeTileColor else MaterialTheme.colorScheme.surfaceContainerLow,
+                if (active) PearlColors.Text else PearlColors.Control,
                 RoundedCornerShape(12.dp),
             ),
         contentAlignment = Alignment.Center,
@@ -180,7 +178,7 @@ private fun SourceTile(preset: Preset, active: Boolean) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (active) PearlColors.Background else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(20.dp),
         )
     }

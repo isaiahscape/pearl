@@ -40,9 +40,10 @@ import androidx.compose.ui.unit.dp
 import com.pearl.controller.shared.model.FilterBand
 import com.pearl.controller.shared.model.FilterType
 import com.pearl.controller.ui.theme.AppType
+import com.pearl.controller.ui.theme.PearlColors
 import com.pearl.controller.ui.theme.Sp
 
-private val selectedRowColor = Color(0xFF221E2B)
+private val selectedRowColor = PearlColors.CardRaised
 
 /**
  * One row of the filter list.

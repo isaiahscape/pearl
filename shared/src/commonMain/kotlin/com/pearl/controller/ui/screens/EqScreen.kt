@@ -49,6 +49,8 @@ import com.pearl.controller.ui.components.BandInspector
 import com.pearl.controller.ui.components.DragWriteThrottle
 import com.pearl.controller.ui.components.EqBandRow
 import com.pearl.controller.ui.components.EqGraphCanvas
+import com.pearl.controller.ui.components.ScreenTitle
+import com.pearl.controller.ui.theme.PearlColors
 import com.pearl.controller.ui.theme.Sp
 
 /** One wire frame per this many ms while dragging, matching the volume path's throttle. */
@@ -154,17 +156,16 @@ private fun FilterListDisclosure(
             .clip(shape)
             .then(
                 if (expanded) {
-                    Modifier.background(Color(0xFF4F378B))
+                    Modifier.background(PearlColors.Control)
                 } else {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, shape)
+                    Modifier.background(PearlColors.Card)
                 }
             )
             .clickable(onClick = onToggle),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val contentColor =
-            if (expanded) Color(0xFFEADDFF) else MaterialTheme.colorScheme.primary
+        val contentColor = PearlColors.Text
         Text(
             text = if (expanded) "Hide Filter List" else "Show Filter List",
             style = MaterialTheme.typography.labelLarge,
@@ -207,23 +208,11 @@ private fun EqTopSection(
     }
     val graphHeadroomDb = if (isBandsListScrolling) frozenHeadroomDb else headroomDb
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = Sp.l, end = Sp.l, top = Sp.l, bottom = Sp.m),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = "Parametric EQ",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text = currentPresetName,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    ScreenTitle(
+        title = "Parametric EQ",
+        subtitle = currentPresetName,
+        modifier = Modifier.padding(horizontal = Sp.l),
+    )
 
     // EQ Graph card (dark background)
     Card(
@@ -231,8 +220,8 @@ private fun EqTopSection(
             .fillMaxWidth()
             .height(176.dp)
             .padding(Sp.l, 0.dp, Sp.l, Sp.s),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1C1E)),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = PearlColors.Card),
     ) {
         EqGraphCanvas(
             bands = eqBands,

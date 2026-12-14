@@ -1,25 +1,22 @@
 package com.pearl.controller.ui.screens
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,12 +25,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pearl.controller.shared.audio.BALANCE_DB_LIMIT
 import com.pearl.controller.shared.audio.snapVolDb
 import com.pearl.controller.shared.audio.volDbToPct
@@ -41,6 +37,10 @@ import com.pearl.controller.shared.audio.volPctToDb
 import com.pearl.controller.ui.AppActions
 import com.pearl.controller.ui.AppUiState
 import com.pearl.controller.ui.components.BipolarSlider
+import com.pearl.controller.ui.components.CardGroup
+import com.pearl.controller.ui.components.GroupRow
+import com.pearl.controller.ui.components.ScreenTitle
+import com.pearl.controller.ui.components.SectionLabel
 import com.pearl.controller.ui.components.doubleTapToReset
 import com.pearl.controller.ui.theme.Sp
 import kotlin.math.roundToInt
@@ -83,202 +83,167 @@ fun SettingsScreen(state: AppUiState, actions: AppActions) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(horizontal = Sp.l)
+            .padding(bottom = Sp.l),
     ) {
-        Text(
-            text = "Pearl",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = 24.dp),
-        )
+        ScreenTitle("Pearl")
 
-        // Output Control card
-        ElevatedCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            shape = MaterialTheme.shapes.extraLarge,
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Output Control", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(16.dp))
+        SectionLabel("Output")
+        CardGroup {
+            item {
                 val shownVol = if (volDragging) localVol else volumePercent
-                SliderReadout(
-                    label = "Master Volume",
+                SliderBlock(
+                    label = "Master volume",
                     value = "%+.1f dB".format(volPctToDb(shownVol)),
-                )
-                Slider(
-                    value = shownVol,
-                    onValueChange = { v ->
-                        if (!isSyncing) {
-                            if (!volDragging) {
-                                volDragging = true
-                                actions.onVolumeStartDragging()
+                ) {
+                    Slider(
+                        value = shownVol,
+                        onValueChange = { v ->
+                            if (!isSyncing) {
+                                if (!volDragging) {
+                                    volDragging = true
+                                    actions.onVolumeStartDragging()
+                                }
+                                // Snap on the dB scale, where the step is meaningful, rather than on
+                                // the percentage. Not via `steps`, which would draw 25 tick dots.
+                                val snapped = volDbToPct(snapVolDb(volPctToDb(v))).coerceIn(0f, 100f)
+                                localVol = snapped
+                                actions.onVolumeChange(snapped)
                             }
-                            // Snap on the dB scale, where the step is meaningful, rather than on
-                            // the percentage. Not via `steps`, which would draw 25 tick dots.
-                            val snapped = volDbToPct(snapVolDb(volPctToDb(v))).coerceIn(0f, 100f)
-                            localVol = snapped
-                            actions.onVolumeChange(snapped)
-                        }
-                    },
-                    onValueChangeFinished = {
-                        volDragging = false
-                        actions.onVolumeStopDragging()
-                    },
-                    valueRange = 0f..100f,
-                    enabled = !isSyncing,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(Sp.s))
-                SliderReadout(
-                    label = "Channel Balance",
+                        },
+                        onValueChangeFinished = {
+                            volDragging = false
+                            actions.onVolumeStopDragging()
+                        },
+                        valueRange = 0f..100f,
+                        enabled = !isSyncing,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            item {
+                SliderBlock(
+                    label = "Channel balance",
                     value = balanceLabel(balanceValue),
-                )
-                BipolarSlider(
-                    value = balanceValue,
-                    onValueChange = { raw ->
-                        val snapped = raw.roundToInt()
-                            .coerceIn(-BALANCE_DB_LIMIT, BALANCE_DB_LIMIT)
-                            .toFloat()
-                        actions.onBalanceChange(snapped)
-                    },
-                    valueRange = -BALANCE_DB_LIMIT.toFloat()..BALANCE_DB_LIMIT.toFloat(),
-                    enabled = !isSyncing,
-                    modifier = Modifier.doubleTapToReset(enabled = !isSyncing) {
-                        actions.onBalanceChange(0f)
-                    },
-                )
-                Text(
-                    text = "Double-tap to center",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                    caption = "Double-tap to center",
+                ) {
+                    BipolarSlider(
+                        value = balanceValue,
+                        onValueChange = { raw ->
+                            val snapped = raw.roundToInt()
+                                .coerceIn(-BALANCE_DB_LIMIT, BALANCE_DB_LIMIT)
+                                .toFloat()
+                            actions.onBalanceChange(snapped)
+                        },
+                        valueRange = -BALANCE_DB_LIMIT.toFloat()..BALANCE_DB_LIMIT.toFloat(),
+                        enabled = !isSyncing,
+                        modifier = Modifier.doubleTapToReset(enabled = !isSyncing) {
+                            actions.onBalanceChange(0f)
+                        },
+                    )
+                }
             }
         }
 
-        // DAC Settings card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            ),
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("DAC Settings", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(16.dp))
-                SettingsDropdown(
-                    label = "Digital Filter",
+        SectionLabel("DAC")
+        CardGroup {
+            item {
+                ChoiceRow(
+                    label = "Digital filter",
                     options = filterOptions,
                     selectedIndex = filterIndex,
                     enabled = !isSyncing,
                     onSelected = actions.onFilterSelected,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp),
                 )
-                SettingsDropdown(
-                    label = "Gain Mode",
+            }
+            item {
+                ChoiceRow(
+                    label = "Gain mode",
                     options = gainOptions,
                     selectedIndex = gainModeIndex,
                     enabled = !isSyncing,
                     onSelected = actions.onGainModeSelected,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp),
                 )
-                SettingsDropdown(
-                    label = "Amp Class",
+            }
+            item {
+                ChoiceRow(
+                    label = "Amp class",
                     options = ampOptions,
                     selectedIndex = ampTopoIndex,
                     enabled = !isSyncing,
                     onSelected = actions.onAmpTopoSelected,
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
 
-        // Microphone card
-        ElevatedCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            shape = MaterialTheme.shapes.extraLarge,
+        SectionLabel("Microphone")
+        CardGroup {
+            item {
+                SliderBlock(label = "Gain", value = "%+.1f dB".format(micGainDb)) {
+                    BipolarSlider(
+                        value = micGainDb,
+                        onValueChange = { actions.onMicGainChange(it) },
+                        valueRange = -MIC_GAIN_DB_LIMIT..MIC_GAIN_DB_LIMIT,
+                        enabled = !isSyncing,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SliderBlock(
+    label: String,
+    value: String,
+    caption: String? = null,
+    slider: @Composable () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(start = Sp.l, end = Sp.l, top = Sp.m, bottom = Sp.xs)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Microphone Gain", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(Sp.s))
-                SliderReadout(
-                    label = "Gain",
-                    value = "%+.1f dB".format(micGainDb),
-                )
-                BipolarSlider(
-                    value = micGainDb,
-                    onValueChange = { actions.onMicGainChange(it) },
-                    valueRange = -MIC_GAIN_DB_LIMIT..MIC_GAIN_DB_LIMIT,
-                    enabled = !isSyncing,
-                )
-            }
+            Text(text = label, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                text = value,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
-    }
-}
-
-/** Label on the left, current value on the right, sitting directly above its slider. */
-@Composable
-private fun SliderReadout(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        if (caption != null) {
+            Text(text = caption, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        slider()
     }
 }
 
 @Composable
-private fun SettingsDropdown(
+private fun ChoiceRow(
     label: String,
     options: Array<String>,
     selectedIndex: Int,
     enabled: Boolean,
     onSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val selectedText = options.getOrElse(selectedIndex) { "" }
 
-    Box(modifier = modifier) {
-        OutlinedTextField(
-            value = selectedText,
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            label = { Text(label) },
-            trailingIcon = { Text(if (expanded) "▲" else "▼") },
+    Box {
+        GroupRow(
+            title = label,
+            subtitle = options.getOrElse(selectedIndex) { "" },
+            onClick = { expanded = true },
             enabled = enabled,
-            modifier = Modifier
-                .fillMaxWidth()
-                .pointerInput(enabled) {
-                    if (enabled) {
-                        awaitEachGesture {
-                            awaitFirstDown(pass = PointerEventPass.Initial)
-                            expanded = true
-                        }
-                    }
-                },
+            trailing = {
+                Icon(
+                    imageVector = Icons.Filled.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
         )
         DropdownMenu(
             expanded = expanded,
@@ -287,6 +252,11 @@ private fun SettingsDropdown(
             options.forEachIndexed { index, option ->
                 DropdownMenuItem(
                     text = { Text(option) },
+                    trailingIcon = if (index == selectedIndex) {
+                        { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                    } else {
+                        null
+                    },
                     onClick = {
                         expanded = false
                         onSelected(index)

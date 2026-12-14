@@ -1,42 +1,58 @@
 package com.pearl.controller.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val Primary = Color(0xFF6750A4)
-private val OnPrimary = Color(0xFFFFFFFF)
-private val Surface = Color(0xFFFDFBFF)
-private val SurfaceVariant = Color(0xFFE7E0EB)
+object PearlColors {
+    val Background = Color(0xFF000000)
+    val Card = Color(0xFF121212)
+    val CardRaised = Color(0xFF1C1C1C)
+    val Control = Color(0xFF2A2A2A)
+    val Outline = Color(0xFF333333)
+    val Divider = Color(0xFF222222)
+    val Text = Color(0xFFF2F2F2)
+    val TextMuted = Color(0xFF9E9E9E)
+    val Positive = Color(0xFF8BE0A8)
+    val Negative = Color(0xFFF2B8B5)
+}
 
-private val LightColors = lightColorScheme(
-    primary = Primary,
-    onPrimary = OnPrimary,
-    surface = Surface,
-    surfaceVariant = SurfaceVariant,
-)
-
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFD0BCFF),
-    onPrimary = Color(0xFF381E72),
-    // Material baseline values, pinned so a Compose bump cannot move the surfaces underneath us.
-    // The light scheme already pins its own; this stops the two halves from drifting apart.
-    surface = Color(0xFF141218),
-    surfaceVariant = Color(0xFF49454F),
-    surfaceContainerLow = Color(0xFF1D1B20),
-    surfaceContainer = Color(0xFF211F26),
+private val PearlScheme = darkColorScheme(
+    primary = PearlColors.Text,
+    onPrimary = PearlColors.Background,
+    primaryContainer = PearlColors.Control,
+    onPrimaryContainer = PearlColors.Text,
+    secondary = Color(0xFFBDBDBD),
+    onSecondary = PearlColors.Background,
+    secondaryContainer = PearlColors.Control,
+    onSecondaryContainer = PearlColors.Text,
+    tertiary = Color(0xFFBDBDBD),
+    onTertiary = PearlColors.Background,
+    background = PearlColors.Background,
+    onBackground = PearlColors.Text,
+    surface = PearlColors.Background,
+    onSurface = PearlColors.Text,
+    surfaceVariant = PearlColors.CardRaised,
+    onSurfaceVariant = PearlColors.TextMuted,
+    surfaceTint = PearlColors.Background,
+    surfaceBright = PearlColors.Control,
+    surfaceDim = PearlColors.Background,
+    surfaceContainerLowest = PearlColors.Background,
+    surfaceContainerLow = PearlColors.Card,
+    surfaceContainer = PearlColors.CardRaised,
+    surfaceContainerHigh = PearlColors.CardRaised,
+    surfaceContainerHighest = PearlColors.Control,
+    outline = PearlColors.Outline,
+    outlineVariant = PearlColors.Divider,
+    error = PearlColors.Negative,
+    onError = PearlColors.Background,
+    inverseSurface = PearlColors.Text,
+    inverseOnSurface = PearlColors.Background,
+    scrim = PearlColors.Background,
 )
 
 @Composable
-fun PearlTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        content = content,
-    )
+fun PearlTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = PearlScheme, content = content)
 }

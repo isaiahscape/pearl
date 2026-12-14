@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pearl.controller.shared.model.FilterBand
 import com.pearl.controller.shared.model.FilterType
+import com.pearl.controller.ui.theme.PearlColors
 import com.pearl.controller.ui.theme.Sp
 
 private const val MAX_GAIN_DB = 12f
@@ -90,8 +91,10 @@ fun BandInspector(
                     enabled = enabled,
                     shape = SegmentedButtonDefaults.itemShape(position, typeLabels.size),
                     colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = Color(0xFF4F378B),
-                        activeContentColor = Color(0xFFEADDFF),
+                        activeContainerColor = PearlColors.Control,
+                        activeContentColor = PearlColors.Text,
+                        activeBorderColor = PearlColors.Outline,
+                        inactiveBorderColor = PearlColors.Outline,
                         inactiveContainerColor = Color.Transparent,
                         inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),

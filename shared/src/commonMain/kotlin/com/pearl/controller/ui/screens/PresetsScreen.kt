@@ -1,28 +1,29 @@
 package com.pearl.controller.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,13 +37,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pearl.controller.shared.preset.CURRENT_PRESET_NAME
 import com.pearl.controller.shared.preset.PresetMatcher
 import com.pearl.controller.ui.AppActions
 import com.pearl.controller.ui.AppUiState
+import com.pearl.controller.ui.components.CardGroup
+import com.pearl.controller.ui.components.GroupGap
+import com.pearl.controller.ui.components.GroupRow
+import com.pearl.controller.ui.components.IconTile
 import com.pearl.controller.ui.components.PresetRow
+import com.pearl.controller.ui.components.RoundIconButton
+import com.pearl.controller.ui.components.ScreenTitle
+import com.pearl.controller.ui.components.SectionLabel
+import com.pearl.controller.ui.components.groupItemShape
+import com.pearl.controller.ui.theme.PearlColors
 import com.pearl.controller.ui.theme.Sp
 
 @Composable
@@ -71,60 +83,70 @@ fun PresetsScreen(state: AppUiState, actions: AppActions) {
     }
 
     Column(modifier = Modifier.fillMaxSize().alpha(if (isSyncing) 0.38f else 1f)) {
-        Column(modifier = Modifier.padding(start = Sp.l, end = Sp.l, top = Sp.l, bottom = Sp.xl)) {
-            Text("EQ Presets", style = MaterialTheme.typography.headlineMedium)
-            Text(
-                text = "${presets.size} presets · stored on device",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        ScreenTitle(
+            title = "EQ Presets",
+            subtitle = "${presets.size} presets · stored on device",
+            modifier = Modifier.padding(horizontal = Sp.l),
+            trailing = {
+                RoundIconButton(
+                    icon = if (searchOpen) Icons.Filled.Close else Icons.Filled.Search,
+                    contentDescription = if (searchOpen) "Close search" else "Search presets",
+                    onClick = { searchOpen = !searchOpen; if (!searchOpen) query = "" },
+                    enabled = !isSyncing,
+                )
+            },
+        )
 
         if (isMassPushing) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp))
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = Sp.l, end = Sp.l, bottom = Sp.m),
-            horizontalArrangement = Arrangement.spacedBy(Sp.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Button(
-                onClick = actions.onImport,
-                enabled = !isSyncing,
-                modifier = Modifier.weight(1f),
-            ) {
-                Text("Import from file")
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.padding(start = Sp.xs).size(18.dp),
-                )
-            }
-            IconButton(
-                onClick = { searchOpen = !searchOpen; if (!searchOpen) query = "" },
-                enabled = !isSyncing,
-                modifier = Modifier.size(40.dp),
-            ) {
-                Icon(Icons.Filled.Search, contentDescription = "Search presets")
-            }
         }
 
         AnimatedVisibility(visible = searchOpen) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text("Search presets") },
+                placeholder = { Text("Search presets") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 enabled = !isSyncing,
+                shape = RoundedCornerShape(20.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = PearlColors.Card,
+                    unfocusedContainerColor = PearlColors.Card,
+                    disabledContainerColor = PearlColors.Card,
+                    focusedBorderColor = PearlColors.Outline,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Sp.l)
-                    .padding(bottom = Sp.m),
+                    .padding(bottom = Sp.s),
             )
         }
+
+        CardGroup(
+            color = PearlColors.CardRaised,
+            modifier = Modifier.padding(horizontal = Sp.l),
+        ) {
+            item {
+                GroupRow(
+                    title = "Import from file",
+                    subtitle = "Add a parametric EQ text file",
+                    onClick = actions.onImport,
+                    enabled = !isSyncing,
+                    leading = { IconTile(Icons.Filled.FileOpen) },
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                )
+            }
+        }
+
+        SectionLabel("Library", modifier = Modifier.padding(horizontal = Sp.l))
 
         if (filtered.isEmpty() && query.isNotBlank()) {
             Box(
@@ -140,9 +162,10 @@ fun PresetsScreen(state: AppUiState, actions: AppActions) {
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = Sp.m),
+                contentPadding = PaddingValues(start = Sp.l, end = Sp.l, bottom = Sp.m),
+                verticalArrangement = Arrangement.spacedBy(GroupGap),
             ) {
-                items(filtered, key = { it.index }) { (index, preset) ->
+                itemsIndexed(filtered, key = { _, entry -> entry.index }) { position, (index, preset) ->
                     // "Current" is kept genuinely fresh by a background hardware poll (see
                     // MainActivity/DesktopController), so its own .bands are already live —
                     // no substitution needed here. While a push is in flight, though, that read
@@ -157,6 +180,9 @@ fun PresetsScreen(state: AppUiState, actions: AppActions) {
                         onRename = { renameIndex = index; renameText = preset.name },
                         onDuplicate = { actions.onPresetDuplicated(index) },
                         onDelete = { deleteIndex = index },
+                        modifier = Modifier
+                            .clip(groupItemShape(position, filtered.size))
+                            .background(PearlColors.Card),
                     )
                 }
             }

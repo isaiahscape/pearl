@@ -26,6 +26,7 @@ import com.pearl.controller.shared.eq.totalGainDbAt
 import com.pearl.controller.shared.model.FilterBand
 import kotlin.math.log10
 import kotlin.math.roundToInt
+import com.pearl.controller.ui.theme.PearlColors
 
 /** Vertical drag beyond this leaves the drawable range; band gain clamps here too. */
 private const val MAX_BAND_GAIN_DB = 12f
@@ -44,13 +45,13 @@ fun EqGraphCanvas(
     val dbGridLevels = remember { listOf(12, 6, 0, -6, -12) }
     val freqGridLevels = remember { listOf(20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000) }
 
-    val curveColor = Color(0xFF00BFFF)
+    val curveColor = Color(0xFFE6E6E6)
     val ceilingColor = Color(0xFFFFA500)
     val gridColor = Color.White.copy(alpha = 0.12f)
-    val selectedColor = Color(0xFFD0BCFF)
-    val disabledHandleColor = Color(0xFF3A3742)
-    val handleStrokeColor = Color(0xFF1A1C1E)
-    val labelStyle = TextStyle(color = Color(0xFFBBBBBB), fontSize = 9.sp)
+    val selectedColor = Color.White
+    val disabledHandleColor = Color(0xFF3A3A3A)
+    val handleStrokeColor = PearlColors.Card
+    val labelStyle = TextStyle(color = PearlColors.TextMuted, fontSize = 9.sp)
     val ceilingDash = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f) }
 
     BoxWithConstraints(modifier = modifier) {
