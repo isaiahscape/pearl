@@ -2,6 +2,7 @@ package com.pearl.controller.ui
 
 import com.pearl.controller.shared.model.FilterBand
 import com.pearl.controller.shared.model.Preset
+import com.pearl.controller.shared.model.UserProfile
 import com.pearl.controller.shared.preset.DEFAULT_BAND_FREQS
 import com.pearl.controller.transport.protocol.BlackPearlProtocol
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,6 +117,10 @@ class AppUiState {
         _lastSentPeqIndex.value = index
         _lastSentFilter.value = filter
     }
+
+    private val _profile = MutableStateFlow(UserProfile())
+    val profile: StateFlow<UserProfile> = _profile.asStateFlow()
+    fun updateProfile(v: UserProfile) { _profile.value = v }
 
     // --- Pure helper functions ---
     fun calculateHeadroomDb(volumePercent: Float, minRawVolume: Int, maxRawVolume: Int): Float {

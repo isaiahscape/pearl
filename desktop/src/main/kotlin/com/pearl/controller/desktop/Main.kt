@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.pearl.controller.shared.model.UserProfile
 import com.pearl.controller.ui.AppActions
 import com.pearl.controller.ui.AppUiState
 import com.pearl.controller.ui.MainScreen
@@ -15,6 +16,7 @@ import java.awt.FileDialog
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import java.io.File
+import java.util.prefs.Preferences
 
 fun main() = application {
     val windowState = rememberWindowState(size = DpSize(820.dp, 720.dp))
@@ -26,11 +28,13 @@ fun main() = application {
         val presetStorage = remember { DesktopPresetStorage() }
         val state = remember { AppUiState() }
         val controller = remember { DesktopController(state) }
+        val prefs = remember { Preferences.userRoot().node("com/pearl/controller") }
 
         DisposableEffect(Unit) {
             // Load persisted presets into shared state before controller starts
             val presets = presetStorage.load()
             state.updatePresets(presets)
+            state.updateProfile(UserProfile.decode(prefs.get("profile", null)))
             // Start HID connection loop
             controller.start()
             onDispose { controller.stop() }
@@ -69,6 +73,11 @@ fun main() = application {
                 Toolkit.getDefaultToolkit().systemClipboard.setContents(selection, selection)
             },
             onResync = { controller.onResync() },
+            onProfileChanged = { profile ->
+                state.updateProfile(profile)
+                prefs.put("profile", profile.encode())
+                prefs.flush()
+            },
         )
 
         PearlTheme {

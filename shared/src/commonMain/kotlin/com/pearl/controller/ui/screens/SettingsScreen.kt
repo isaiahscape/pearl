@@ -86,7 +86,7 @@ fun SettingsScreen(state: AppUiState, actions: AppActions) {
             .padding(horizontal = Sp.l)
             .padding(bottom = Sp.l),
     ) {
-        ScreenTitle("Pearl")
+        ScreenTitle("Settings")
 
         SectionLabel("Output")
         CardGroup {

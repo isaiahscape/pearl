@@ -1,6 +1,7 @@
 package com.pearl.controller.ui
 
 import com.pearl.controller.shared.model.FilterBand
+import com.pearl.controller.shared.model.UserProfile
 
 const val ROUTE_SETTINGS = "settings"
 const val ROUTE_EQ = "eq"
@@ -37,4 +38,5 @@ data class AppActions(
     val onExport: () -> Unit,
     val onCopyLog: () -> Unit,
     val onResync: () -> Unit,
+    val onProfileChanged: (UserProfile) -> Unit,
 )

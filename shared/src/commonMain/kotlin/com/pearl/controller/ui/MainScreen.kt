@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -47,6 +48,8 @@ import com.pearl.controller.ui.components.BarDestination
 import com.pearl.controller.ui.components.FloatingBar
 import com.pearl.controller.ui.components.FloatingBarHeight
 import com.pearl.controller.ui.components.FloatingBarScrimAlpha
+import com.pearl.controller.ui.components.PearlTopBar
+import com.pearl.controller.ui.components.ProfileSheet
 import com.pearl.controller.ui.components.rememberFloatingBarState
 import com.pearl.controller.ui.screens.DeviceScreen
 import com.pearl.controller.ui.screens.EqScreen
@@ -70,6 +73,8 @@ private const val MAX_HISTORY = 16
 @Composable
 fun MainScreen(state: AppUiState, actions: AppActions) {
     val isConnected by state.isConnected.collectAsState()
+    val profile by state.profile.collectAsState()
+    var editingProfile by rememberSaveable { mutableStateOf(false) }
 
     var currentRoute by rememberSaveable { mutableStateOf(ROUTE_SETTINGS) }
     var previousRoute by remember { mutableStateOf<String?>(null) }
@@ -107,44 +112,47 @@ fun MainScreen(state: AppUiState, actions: AppActions) {
     val bottomInset = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
 
     Box(modifier = Modifier.fillMaxSize().background(PearlColors.Background)) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .padding(bottom = bottomInset + FloatingBarHeight + Sp.m),
         ) {
-            destinations.forEach { destination ->
-                val route = destination.route
-                val isCurrent = route == currentRoute
-                val isPrevious = route == previousRoute
-                val leaving = if (returning) isPrevious else isCurrent
-                Box(
-                    modifier = Modifier
-                        .tabLayer(visible = isCurrent || isPrevious)
-                        .zIndex(if (leaving) 1f else 0f)
-                        .graphicsLayer {
-                            if (!isCurrent && !isPrevious) return@graphicsLayer
-                            val p = switch.value
-                            transformOrigin = TransformOrigin(0.5f, 1f)
-                            val moving = if (returning) isPrevious else isCurrent
-                            if (moving) {
-                                val t = if (returning) 1f - p else p
-                                alpha = t
-                                val scale = 0.92f + 0.08f * t
-                                scaleX = scale
-                                scaleY = scale
-                                translationY = (1f - t) * travelPx
-                            } else {
-                                alpha = if (returning) 0.88f + 0.12f * p else 1f - 0.12f * p
+            PearlTopBar(profile = profile, onProfileClick = { bar.close(); editingProfile = true })
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                destinations.forEach { destination ->
+                    val route = destination.route
+                    val isCurrent = route == currentRoute
+                    val isPrevious = route == previousRoute
+                    val leaving = if (returning) isPrevious else isCurrent
+                    Box(
+                        modifier = Modifier
+                            .tabLayer(visible = isCurrent || isPrevious)
+                            .zIndex(if (leaving) 1f else 0f)
+                            .graphicsLayer {
+                                if (!isCurrent && !isPrevious) return@graphicsLayer
+                                val p = switch.value
+                                transformOrigin = TransformOrigin(0.5f, 1f)
+                                val moving = if (returning) isPrevious else isCurrent
+                                if (moving) {
+                                    val t = if (returning) 1f - p else p
+                                    alpha = t
+                                    val scale = 0.92f + 0.08f * t
+                                    scaleX = scale
+                                    scaleY = scale
+                                    translationY = (1f - t) * travelPx
+                                } else {
+                                    alpha = if (returning) 0.88f + 0.12f * p else 1f - 0.12f * p
+                                }
                             }
+                            .background(PearlColors.Background),
+                    ) {
+                        when (route) {
+                            ROUTE_SETTINGS -> SettingsScreen(state = state, actions = actions)
+                            ROUTE_EQ -> EqScreen(state = state, actions = actions)
+                            ROUTE_PRESETS -> PresetsScreen(state = state, actions = actions)
+                            ROUTE_DEVICE -> DeviceScreen(state = state, actions = actions)
                         }
-                        .background(PearlColors.Background),
-                ) {
-                    when (route) {
-                        ROUTE_SETTINGS -> SettingsScreen(state = state, actions = actions)
-                        ROUTE_EQ -> EqScreen(state = state, actions = actions)
-                        ROUTE_PRESETS -> PresetsScreen(state = state, actions = actions)
-                        ROUTE_DEVICE -> DeviceScreen(state = state, actions = actions)
                     }
                 }
             }
@@ -180,6 +188,17 @@ fun MainScreen(state: AppUiState, actions: AppActions) {
                 .widthIn(max = 440.dp)
                 .fillMaxWidth(),
         )
+
+        if (editingProfile) {
+            ProfileSheet(
+                profile = profile,
+                onSave = {
+                    actions.onProfileChanged(it)
+                    editingProfile = false
+                },
+                onDismiss = { editingProfile = false },
+            )
+        }
     }
 }
 

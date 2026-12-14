@@ -54,6 +54,7 @@ import com.pearl.controller.transport.protocol.BlackPearlCodec
 import com.pearl.controller.transport.protocol.BlackPearlProtocol
 import com.pearl.controller.transport.usb.UsbCommandQueueProcessor
 import com.pearl.controller.transport.usb.UsbConnectionManager
+import com.pearl.controller.shared.model.UserProfile
 import com.pearl.controller.ui.AppActions
 import com.pearl.controller.ui.MainScreen
 import com.pearl.controller.ui.theme.PearlTheme
@@ -227,6 +228,8 @@ class MainActivity : AppCompatActivity() {
         ContextCompat.registerReceiver(this, usbReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
         loadPresetsFromPrefs()
+        val profilePrefs = getSharedPreferences("pearl_profile", MODE_PRIVATE)
+        mainViewModel.uiState.updateProfile(UserProfile.decode(profilePrefs.getString("profile", null)))
         // Lock UI until sync completes (isSyncing = true prevents slider interaction in composables)
         isSyncing = true
 
@@ -413,6 +416,10 @@ class MainActivity : AppCompatActivity() {
                             clipboard.setPrimaryClip(ClipData.newPlainText("Protocol log", protocolLog.snapshot()))
                         },
                         onResync = { readDacSettings() },
+                        onProfileChanged = { profile ->
+                            mainViewModel.uiState.updateProfile(profile)
+                            profilePrefs.edit().putString("profile", profile.encode()).apply()
+                        },
                     ),
                 )
             }

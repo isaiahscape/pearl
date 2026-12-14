@@ -80,7 +80,7 @@ fun ScreenTitle(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = Sp.xs, end = Sp.xs, top = Sp.l, bottom = Sp.m),
+            .padding(start = Sp.xs, end = Sp.xs, top = Sp.xs, bottom = Sp.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
