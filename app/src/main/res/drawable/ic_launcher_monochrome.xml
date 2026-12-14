@@ -3,7 +3,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateX="16.5" android:translateY="16.5" android:scaleX="0.75" android:scaleY="0.75">
+    <group android:translateX="25" android:translateY="25" android:scaleX="0.58" android:scaleY="0.58">
     <path
         android:pathData="M18.3,79.7a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM9.7,67.24a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM6.08,52.54a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM7.9,37.5a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM14.94,24.1a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM26.27,14.06a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM40.43,8.69a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM55.57,8.69a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM69.73,14.06a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM81.06,24.1a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM88.1,37.5a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM89.92,52.54a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM86.3,67.24a2,2 0 1,0 4,0a2,2 0 1,0 -4,0ZM77.7,79.7a2,2 0 1,0 4,0a2,2 0 1,0 -4,0Z"
         android:fillColor="#FFFFFFFF" />
