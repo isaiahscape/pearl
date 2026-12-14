@@ -7,79 +7,14 @@ permissions:
   contents: read
 
 jobs:
-  build-android:
-    name: Build Android APK
-    runs-on: ubuntu-latest
-    outputs:
-      apk-path: ${{ steps.paths.outputs.apk }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          java-version: "17"
-          distribution: "temurin"
-          cache: "gradle"
-
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --configuration-cache
-
-      - name: Resolve APK path
-        id: paths
-        run: echo "apk=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-
-  build-desktop:
-    name: Build Desktop (Windows)
-    runs-on: windows-latest
-    outputs:
-      zip-name: ${{ steps.zip.outputs.name }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          java-version: "17"
-          distribution: "temurin"
-          cache: "gradle"
-
-      - name: Build portable distributable
-        run: .\gradlew.bat :desktop:createDistributable --configuration-cache
-
-      - name: Compute release tag
-        id: tag
-        shell: pwsh
-        run: |
-          $version = (Select-String -Path "app/build.gradle.kts" -Pattern 'versionName = "(.+)"').Matches[0].Groups[1].Value
-          $sha     = git rev-parse --short HEAD
-          $branch  = "${{ github.ref_name }}"
-          if ($branch -eq "main") {
-            $tag = "v$version"
-          } else {
-            $tag = "v$version-$sha"
-          }
-          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-
-      - name: ZIP desktop distributable
-        id: zip
-        shell: pwsh
-        run: |
-          $name = "Pearl-${{ steps.tag.outputs.tag }}-windows-portable.zip"
-          Compress-Archive -Path "desktop/build/compose/binaries/main/app/Pearl" -DestinationPath $name
-          "name=$name" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: desktop-zip
-          path: ${{ steps.zip.outputs.name }}
+  build:
+    name: Build
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
 
   release:
     name: Create GitHub Release
-    needs: [build-android, build-desktop]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -113,8 +48,10 @@ jobs:
           name: desktop-zip
           path: artifacts/
 
-      - name: Rename APK with version
-        run: mv artifacts/app-debug.apk "artifacts/Pearl-${{ steps.meta.outputs.tag }}.apk"
+      - name: Name artifacts with the release tag
+        run: |
+          mv artifacts/Pearl.apk "artifacts/Pearl-${{ steps.meta.outputs.tag }}.apk"
+          mv artifacts/Pearl-windows-portable.zip "artifacts/Pearl-${{ steps.meta.outputs.tag }}-windows-portable.zip"
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
