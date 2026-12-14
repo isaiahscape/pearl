@@ -27,7 +27,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.fossyaudio.bpcontrol.shared"
+    namespace = "com.pearl.controller.shared"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1

@@ -11,8 +11,8 @@
 # ------------------------------------------------------------------
 # Protects the data classes from being mangled. Since you rely on
 # .copy() and manual JSON parsing, it's safest to keep the signatures intact.
--keep class com.fossyaudio.bpcontrol.shared.model.FilterBand { *; }
--keep class com.fossyaudio.bpcontrol.shared.model.Preset { *; }
+-keep class com.pearl.controller.shared.model.FilterBand { *; }
+-keep class com.pearl.controller.shared.model.Preset { *; }
 
 # ------------------------------------------------------------------
 # 3. COMPOSE UI STABILITY

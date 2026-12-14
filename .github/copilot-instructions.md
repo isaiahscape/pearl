@@ -1,4 +1,4 @@
-# Copilot instructions for BlackPearlControl
+# Copilot instructions for Pearl
 
 ## Build, test, and lint commands
 
@@ -11,8 +11,8 @@ Use Gradle from the repository root (`.\gradlew.bat` on Windows, `./gradlew` on 
 
 Single-test examples:
 
-- App module single class: `.\gradlew.bat :app:testDebugUnitTest --tests "com.fossyaudio.bpcontrol.transport.protocol.BlackPearlCodecTest"`
-- Shared module single class: `.\gradlew.bat :shared:testDebugUnitTest --tests "com.fossyaudio.bpcontrol.shared.eq.BiquadMathTest"`
+- App module single class: `.\gradlew.bat :app:testDebugUnitTest --tests "com.pearl.controller.transport.protocol.BlackPearlCodecTest"`
+- Shared module single class: `.\gradlew.bat :shared:testDebugUnitTest --tests "com.pearl.controller.shared.eq.BiquadMathTest"`
 
 ## High-level architecture
 

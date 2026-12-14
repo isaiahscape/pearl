@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BlackPearlControl"
+rootProject.name = "Pearl"
 include(":app")
 include(":shared")
 include(":desktop")

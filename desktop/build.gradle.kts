@@ -22,14 +22,14 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "com.fossyaudio.bpcontrol.desktop.MainKt"
+        mainClass = "com.pearl.controller.desktop.MainKt"
         javaHome =
             javaToolchains.launcherFor {
                 languageVersion.set(JavaLanguageVersion.of(17))
             }.get().metadata.installationPath.asFile.absolutePath
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
-            packageName = "BlackPearlControl"
+            packageName = "Pearl"
             windows {
                 iconFile = project.file("src/main/resources/icon.ico")
             }

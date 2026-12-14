@@ -68,8 +68,8 @@ jobs:
         id: zip
         shell: pwsh
         run: |
-          $name = "BlackPearlControl-${{ steps.tag.outputs.tag }}-windows-portable.zip"
-          Compress-Archive -Path "desktop/build/compose/binaries/main/app/BlackPearlControl" -DestinationPath $name
+          $name = "Pearl-${{ steps.tag.outputs.tag }}-windows-portable.zip"
+          Compress-Archive -Path "desktop/build/compose/binaries/main/app/Pearl" -DestinationPath $name
           "name=$name" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - uses: actions/upload-artifact@v4
@@ -114,7 +114,7 @@ jobs:
           path: artifacts/
 
       - name: Rename APK with version
-        run: mv artifacts/app-debug.apk "artifacts/BlackPearlControl-${{ steps.meta.outputs.tag }}.apk"
+        run: mv artifacts/app-debug.apk "artifacts/Pearl-${{ steps.meta.outputs.tag }}.apk"
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
